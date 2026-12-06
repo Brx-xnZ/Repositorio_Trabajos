@@ -3,35 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VetCare+ | Portal de Gestión Veterinaria</title>
+  <title>EcoRuta | Clasificación de Residuos y Puntos de Acopio</title>
   <style>
     /* ==========================================================================
-       1. VARIABLES Y RESET BASE (Contraste >= 4.5:1 y tipografía accesible 16px)
+       1. VARIABLES DE DISEÑO Y ACCESIBILIDAD (WCAG AA >= 4.5:1)
        ========================================================================== */
     :root {
-      --color-primary: #0F625B;       /* Verde esmeralda oscuro (Contraste > 7:1 sobre blanco) */
-      --color-primary-hover: #0A4742;
-      --color-primary-light: #E6F2F1;
-      --color-secondary: #1E293B;     /* Texto principal oscuro (Contraste > 12:1) */
-      --color-muted: #475569;         /* Texto secundario (Contraste > 7:1) */
-      --color-bg: #F8FAFC;            /* Fondo general suave */
-      --color-surface: #FFFFFF;       /* Fondo de tarjetas */
-      --color-border: #CBD5E1;        /* Bordes definidos */
-      
-      /* Estados semánticos con alto contraste */
-      --color-success-bg: #DCFCE7;
-      --color-success-text: #14532D;
-      --color-warning-bg: #FEF3C7;
-      --color-warning-text: #78350F;
-      --color-danger-bg: #FEE2E2;
-      --color-danger-text: #7F1D1D;
+      --color-primary: #14532D;         /* Verde bosque profundo (Contraste > 8:1) */
+      --color-primary-hover: #0F3E21;
+      --color-primary-soft: #DCFCE7;
+      --color-text: #0F172A;            /* Texto principal pizarra oscuro */
+      --color-text-muted: #475569;      /* Texto secundario legible */
+      --color-bg: #F8FAFC;
+      --color-surface: #FFFFFF;
+      --color-border: #CBD5E1;
+      --focus-ring: 3px solid #D97706;  /* Anillo de foco de alto contraste */
 
-      --focus-ring: 3px solid #D97706; /* Anillo de foco de alto contraste */
+      /* Códigos de color estándar de reciclaje (alto contraste para texto e iconos) */
+      --bin-plastic-bg: #FEF9C3;
+      --bin-plastic-border: #A16207;
+      --bin-plastic-text: #713F12;
+
+      --bin-paper-bg: #DBEAFE;
+      --bin-paper-border: #1D4ED8;
+      --bin-paper-text: #1E3A8A;
+
+      --bin-glass-bg: #DCFCE7;
+      --bin-glass-border: #15803D;
+      --bin-glass-text: #14532D;
+
+      --bin-organic-bg: #FFEDD5;
+      --bin-organic-border: #9A3412;
+      --bin-organic-text: #7C2D12;
+
+      --bin-general-bg: #F1F5F9;
+      --bin-general-border: #334155;
+      --bin-general-text: #0F172A;
+
+      --nav-height: 70px;
       --radius-md: 10px;
       --radius-lg: 14px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --nav-height: 68px;
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
     }
 
     *, *::before, *::after {
@@ -42,15 +55,14 @@
 
     html {
       font-size: 16px;
-      scroll-behavior: smooth;
     }
 
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--color-bg);
-      color: var(--color-secondary);
+      color: var(--color-text);
       line-height: 1.5;
-      padding-top: var(--nav-height);
+      padding-bottom: calc(var(--nav-height) + 1rem); /* Espacio para barra inferior móvil */
     }
 
     /* Foco visible accesible para navegación por teclado */
@@ -59,95 +71,112 @@
       outline-offset: 2px;
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
     /* ==========================================================================
-       2. NAVEGACIÓN SUPERIOR FIJA (Menú horizontal idéntico en las 3 vistas)
+       2. NAVEGACIÓN (Inferior fija en móvil <=600px | Superior en >=601px)
        ========================================================================== */
-    .navbar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--nav-height);
+    .app-header {
       background-color: var(--color-surface);
       border-bottom: 1px solid var(--color-border);
       box-shadow: var(--shadow-sm);
-      z-index: 100;
+      position: sticky;
+      top: 0;
+      z-index: 90;
     }
 
-    .navbar-container {
+    .header-inner {
       max-width: 1200px;
-      height: 100%;
       margin: 0 auto;
-      padding: 0 1rem;
+      padding: 0.75rem 1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.6rem;
+      font-size: 1.3rem;
       font-weight: 800;
-      font-size: 1.25rem;
       color: var(--color-primary);
       text-decoration: none;
-      flex-shrink: 0;
+    }
+
+    /* Barra de navegación móvil (fija abajo para alcance con el pulgar) */
+    .main-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background-color: var(--color-surface);
+      border-top: 2px solid var(--color-border);
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08);
+      z-index: 100;
     }
 
     .nav-list {
       list-style: none;
-      display: flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       height: 100%;
-      gap: 0.25rem;
     }
 
     .nav-item {
       height: 100%;
-      display: flex;
-      align-items: center;
     }
 
     .nav-btn {
-      background: transparent;
-      border: none;
-      border-bottom: 4px solid transparent;
-      color: var(--color-muted);
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
+      width: 100%;
       height: 100%;
       min-width: 44px;
-      padding: 0 0.85rem;
-      cursor: pointer;
-      display: inline-flex;
+      min-height: 44px;
+      background: transparent;
+      border: none;
+      border-top: 4px solid transparent;
+      color: var(--color-text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: color 0.15s ease, background-color 0.15s ease;
+      gap: 0.25rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
     }
 
     .nav-btn:hover {
+      background-color: var(--color-primary-soft);
       color: var(--color-primary);
-      background-color: var(--color-primary-light);
     }
 
-    /* Estado activo marcado visualmente + aria-current="page" */
+    /* Vista activa marcada visualmente + aria-current="page" */
     .nav-btn[aria-current="page"] {
       color: var(--color-primary);
-      border-bottom-color: var(--color-primary);
-      background-color: var(--color-primary-light);
-      font-weight: 700;
+      background-color: var(--color-primary-soft);
+      border-top-color: var(--color-primary);
     }
 
     /* ==========================================================================
-       3. CONTENEDOR PRINCIPAL Y SISTEMA DE VISTAS
+       3. CONTENEDOR PRINCIPAL Y ESTRUCTURA DE VISTAS
        ========================================================================== */
     .main-container {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 1.5rem 1rem 3rem;
+      padding: 1.25rem 1rem 2rem;
     }
 
     .view-section {
@@ -158,54 +187,74 @@
       display: block;
     }
 
-    .view-header {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      margin-bottom: 1.75rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--color-border);
+    .view-hero {
+      margin-bottom: 1.5rem;
     }
 
-    .view-title {
+    .view-hero h1 {
       font-size: 1.65rem;
       font-weight: 800;
-      color: var(--color-secondary);
-      line-height: 1.2;
+      color: var(--color-text);
+      line-height: 1.25;
     }
 
-    .view-subtitle {
-      color: var(--color-muted);
-      font-size: 1rem;
-      margin-top: 0.25rem;
+    .view-hero p {
+      color: var(--color-text-muted);
+      margin-top: 0.35rem;
     }
 
-    .section-heading {
+    .section-title {
       font-size: 1.25rem;
       font-weight: 700;
       margin-bottom: 1rem;
-      color: var(--color-secondary);
+      color: var(--color-text);
     }
 
     /* ==========================================================================
-       4. COMPONENTES REUTILIZABLES (Botones, Insignias, Tarjetas)
+       4. CONTROLES, FORMULARIOS Y BOTONES (Áreas táctiles >= 44x44px)
        ========================================================================== */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--color-text);
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.65rem 0.9rem;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--color-text);
+      background-color: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .form-control:focus {
+      border-color: var(--color-primary);
+    }
+
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.5rem;
-      min-height: 44px;
-      min-width: 44px;
+      min-height: 46px;
+      min-width: 46px;
       padding: 0.65rem 1.25rem;
       font-family: inherit;
       font-size: 1rem;
-      font-weight: 600;
+      font-weight: 700;
       border-radius: var(--radius-md);
       border: 2px solid transparent;
       cursor: pointer;
-      text-decoration: none;
-      transition: background-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.15s ease;
     }
 
     .btn-primary {
@@ -224,33 +273,7 @@
     }
 
     .btn-outline:hover {
-      background-color: var(--color-primary-light);
-    }
-
-    /* Insignias de estado con icono + texto (no dependen solo del color) */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-
-    .badge-success {
-      background-color: var(--color-success-bg);
-      color: var(--color-success-text);
-    }
-
-    .badge-warning {
-      background-color: var(--color-warning-bg);
-      color: var(--color-warning-text);
-    }
-
-    .badge-danger {
-      background-color: var(--color-danger-bg);
-      color: var(--color-danger-text);
+      background-color: var(--color-primary-soft);
     }
 
     .card {
@@ -262,408 +285,445 @@
     }
 
     /* ==========================================================================
-       5. VISTA 1: MIS MASCOTAS (Tarjetas de mascotas + Recordatorios)
+       5. VISTA 1: GUÍA DE CLASIFICACIÓN (Buscador + Contenedores + Consejos)
        ========================================================================== */
-    .pets-grid {
-      display: grid;
-      grid-template-columns: 1fr; /* Móvil por defecto */
-      gap: 1.25rem;
-      margin-bottom: 2.25rem;
+    .search-box {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
     }
 
-    .pet-card {
+    .search-result-banner {
+      margin-top: 0.85rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background-color: var(--color-primary-soft);
+      border-left: 5px solid var(--color-primary);
+      color: var(--color-primary);
+      font-weight: 600;
+      display: none;
+    }
+
+    .search-result-banner.visible {
+      display: block;
+    }
+
+    /* Cuadrícula de contenedores: 2 cols móvil -> 3 cols tablet -> 5 cols escritorio */
+    .bins-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 2rem;
+    }
+
+    .bin-card {
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      border: 2px solid;
+      border-top-width: 8px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.75rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .pet-card-header {
+    .bin-card.highlight {
+      box-shadow: 0 0 0 4px #D97706;
+      transform: translateY(-2px);
+    }
+
+    .bin-plastic { background-color: var(--bin-plastic-bg); border-color: var(--bin-plastic-border); color: var(--bin-plastic-text); }
+    .bin-paper   { background-color: var(--bin-paper-bg);   border-color: var(--bin-paper-border);   color: var(--bin-paper-text); }
+    .bin-glass   { background-color: var(--bin-glass-bg);   border-color: var(--bin-glass-border);   color: var(--bin-glass-text); }
+    .bin-organic { background-color: var(--bin-organic-bg); border-color: var(--bin-organic-border); color: var(--bin-organic-text); }
+    .bin-general { background-color: var(--bin-general-bg); border-color: var(--bin-general-border); color: var(--bin-general-text); }
+
+    .bin-header {
       display: flex;
       align-items: center;
+      gap: 0.5rem;
+    }
+
+    .bin-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background-color: rgba(255, 255, 255, 0.75);
+      border: 1px solid currentColor;
+    }
+
+    .bin-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 0.35rem;
+    }
+
+    .bin-examples {
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    /* Consejos rápidos antes de reciclar */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr;
       gap: 1rem;
     }
 
-    .pet-avatar {
-      width: 60px;
-      height: 60px;
+    .tip-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .tip-icon {
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background-color: var(--color-primary-light);
+      background-color: var(--color-primary-soft);
       color: var(--color-primary);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.75rem;
-      font-weight: 700;
       flex-shrink: 0;
-      border: 2px solid var(--color-primary);
-    }
-
-    .pet-name {
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-
-    .pet-breed {
-      color: var(--color-muted);
-      font-size: 0.9rem;
-    }
-
-    .pet-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
-      background-color: var(--color-bg);
-      padding: 0.75rem;
-      border-radius: var(--radius-md);
-      text-align: center;
-    }
-
-    .metric-label {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--color-muted);
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .metric-value {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--color-secondary);
-    }
-
-    .reminders-list {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
-
-    .reminder-item {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-left: 5px solid var(--color-primary);
-      border-radius: var(--radius-md);
-      padding: 1rem 1.25rem;
-    }
-
-    .reminder-item.urgent {
-      border-left-color: #B45309;
-    }
-
-    .reminder-info h3 {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .reminder-info p {
-      font-size: 0.9rem;
-      color: var(--color-muted);
     }
 
     /* ==========================================================================
-       6. VISTA 2: AGENDAR CITA (Formulario + Resumen lateral en escritorio)
+       6. VISTA 2: PUNTOS DE ACOPIO (Filtros + Mapa esquemático + Lista)
        ========================================================================== */
-    .appointment-layout {
+    .filters-bar {
       display: grid;
-      grid-template-columns: 1fr; /* Móvil y tablet */
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .points-layout {
+      display: grid;
+      grid-template-columns: 1fr;
       gap: 1.5rem;
       align-items: start;
     }
 
-    .form-group {
-      margin-bottom: 1.35rem;
-    }
-
-    .form-label {
-      display: block;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-      color: var(--color-secondary);
-    }
-
-    .form-control {
-      width: 100%;
-      min-height: 44px;
-      padding: 0.65rem 0.85rem;
-      font-family: inherit;
-      font-size: 1rem;
-      color: var(--color-secondary);
-      background-color: var(--color-surface);
-      border: 2px solid var(--color-border);
-      border-radius: var(--radius-md);
-    }
-
-    .form-control:focus {
-      border-color: var(--color-primary);
-    }
-
-    textarea.form-control {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    /* Opciones de tipo de servicio accesibles con radio inputs */
-    .service-options {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.65rem;
-      border: none;
-    }
-
-    .service-option {
+    /* Mapa esquemático visual interactivo */
+    .schematic-map {
       position: relative;
-    }
-
-    .service-option input[type="radio"] {
-      position: absolute;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-
-    .service-option label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 48px;
-      padding: 0.75rem 1rem;
+      height: 310px;
+      background-color: #E2E8F0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.65) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255,255,255,0.65) 2px, transparent 2px);
+      background-size: 48px 48px;
       border: 2px solid var(--color-border);
-      border-radius: var(--radius-md);
-      background-color: var(--color-surface);
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
     }
 
-    .service-option input[type="radio"]:checked + label {
-      border-color: var(--color-primary);
-      background-color: var(--color-primary-light);
-      color: var(--color-primary);
-    }
-
-    .service-option input[type="radio"]:focus-visible + label {
-      outline: var(--focus-ring);
-      outline-offset: 2px;
-    }
-
-    /* Selector de franjas horarias */
-    .time-slots {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.6rem;
-    }
-
-    .slot-option {
-      position: relative;
-    }
-
-    .slot-option input[type="radio"] {
+    .map-road-h {
       position: absolute;
-      opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
+      top: 48%;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background-color: #CBD5E1;
+      border-top: 2px dashed #94A3B8;
+      border-bottom: 2px dashed #94A3B8;
     }
 
-    .slot-option label {
+    .map-road-v {
+      position: absolute;
+      left: 44%;
+      top: 0;
+      bottom: 0;
+      width: 18px;
+      background-color: #CBD5E1;
+      border-left: 2px dashed #94A3B8;
+      border-right: 2px dashed #94A3B8;
+    }
+
+    .map-park {
+      position: absolute;
+      top: 12%;
+      right: 10%;
+      width: 30%;
+      height: 28%;
+      background-color: #BBF7D0;
+      border: 2px solid #86EFAC;
+      border-radius: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 44px;
-      padding: 0.5rem;
-      border: 2px solid var(--color-border);
-      border-radius: var(--radius-md);
-      font-weight: 600;
-      cursor: pointer;
-      background-color: var(--color-surface);
-    }
-
-    .slot-option input[type="radio"]:checked + label {
-      background-color: var(--color-primary);
-      border-color: var(--color-primary);
-      color: #FFFFFF;
-    }
-
-    .slot-option input[type="radio"]:focus-visible + label {
-      outline: var(--focus-ring);
-      outline-offset: 2px;
-    }
-
-    .summary-card {
-      background-color: var(--color-primary-light);
-      border: 2px solid var(--color-primary);
-    }
-
-    .summary-list {
-      list-style: none;
-      margin: 1rem 0;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-    }
-
-    .summary-list li {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(15, 98, 91, 0.2);
-      padding-bottom: 0.4rem;
-      font-size: 0.95rem;
-    }
-
-    .feedback-banner {
-      display: none;
-      margin-top: 1rem;
-      padding: 1rem;
-      border-radius: var(--radius-md);
-      background-color: var(--color-success-bg);
-      color: var(--color-success-text);
-      border: 2px solid var(--color-success-text);
-      font-weight: 600;
-    }
-
-    .feedback-banner.visible {
-      display: block;
-    }
-
-    /* ==========================================================================
-       7. VISTA 3: HISTORIAL MÉDICO (Filtro + Línea de tiempo cronológica)
-       ========================================================================== */
-    .filter-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-bottom: 1.75rem;
-      max-width: 400px;
-    }
-
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-      border-left: 3px solid var(--color-primary);
-      padding-left: 1.25rem;
-      margin-left: 0.5rem;
-    }
-
-    .timeline-card {
-      position: relative;
-    }
-
-    .timeline-card::before {
-      content: "";
-      position: absolute;
-      left: -1.75rem;
-      top: 1.35rem;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background-color: var(--color-primary);
-      border: 3px solid var(--color-bg);
-    }
-
-    .timeline-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .timeline-date {
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--color-primary);
-      font-size: 0.95rem;
     }
 
-    .timeline-title {
-      font-size: 1.15rem;
+    .map-pin {
+      position: absolute;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0.35rem 0.75rem;
+      background-color: var(--color-primary);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 700;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .map-pin.selected,
+    .map-pin:hover {
+      background-color: #B45309;
+      z-index: 5;
+    }
+
+    .map-legend {
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--color-text-muted);
+    }
+
+    .points-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .point-card.selected {
+      border: 2px solid var(--color-primary);
+      background-color: var(--color-primary-soft);
+    }
+
+    .point-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
       margin-bottom: 0.5rem;
     }
 
-    .clinical-details {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.75rem;
+    .point-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--color-primary-soft);
+      color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+      white-space: nowrap;
+    }
+
+    .materials-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.75rem 0 1rem;
+    }
+
+    .mat-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
       background-color: var(--color-bg);
-      padding: 0.85rem;
-      border-radius: var(--radius-md);
-      margin: 0.85rem 0 1rem;
-      font-size: 0.95rem;
+      border: 1px solid var(--color-border);
     }
 
     /* ==========================================================================
-       8. DISEÑO RESPONSIVE (Móvil <=600px | Tablet 601-1024px | Escritorio >1024px)
+       7. VISTA 3: MI IMPACTO Y REGISTRO (Métricas + Formulario + Historial)
+       ========================================================================== */
+    .impact-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-left: 6px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .metric-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      line-height: 1.2;
+    }
+
+    .metric-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+    }
+
+    .live-alert {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background-color: var(--color-primary-soft);
+      color: var(--color-primary);
+      border: 2px solid var(--color-primary);
+      font-weight: 700;
+      display: none;
+    }
+
+    .live-alert.visible {
+      display: block;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .history-table th {
+      background-color: var(--color-bg);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* ==========================================================================
+       8. RESPONSIVE (Móvil <=600px | Tablet 601-1024px | Escritorio >1024px)
        ========================================================================== */
     
-    /* MÓVIL: hasta 600px */
-    @media (max-width: 600px) {
-      .brand span {
-        display: none; /* Mantiene el logo compacto para evitar desbordamiento */
+    /* TABLET: 601px a 1024px */
+    @media (min-width: 601px) {
+      body {
+        padding-bottom: 2rem; /* Sin barra inferior fija */
+      }
+
+      /* Navegación superior horizontal en tablet y escritorio */
+      .app-header {
+        display: flex;
+        justify-content: center;
+      }
+
+      .header-inner {
+        width: 100%;
+      }
+
+      .main-nav {
+        position: static;
+        height: auto;
+        border-top: none;
+        box-shadow: none;
+        background: transparent;
+      }
+
+      .nav-list {
+        display: flex;
+        gap: 0.5rem;
       }
 
       .nav-btn {
-        font-size: 0.82rem;
-        padding: 0 0.55rem;
-      }
-
-      /* Botones a ancho completo para facilitar toque táctil */
-      .btn {
-        width: 100%;
-      }
-    }
-
-    /* TABLET: 601px a 1024px */
-    @media (min-width: 601px) {
-      .view-header {
         flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
+        font-size: 0.95rem;
+        padding: 0.65rem 1rem;
+        border-top: none;
+        border-bottom: 4px solid transparent;
+        border-radius: var(--radius-md) var(--radius-md) 0 0;
       }
 
-      .pets-grid {
-        grid-template-columns: repeat(2, 1fr); /* 2 columnas en tablet */
+      .nav-btn[aria-current="page"] {
+        border-top-color: transparent;
+        border-bottom-color: var(--color-primary);
       }
 
-      .reminder-item {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
+      .bins-grid {
+        grid-template-columns: repeat(3, 1fr); /* 3 columnas en tablet */
       }
 
-      .service-options {
+      .tips-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .filters-bar {
         grid-template-columns: repeat(2, 1fr);
       }
 
-      .time-slots {
-        grid-template-columns: repeat(4, 1fr);
+      .points-list {
+        grid-template-columns: repeat(2, 1fr); /* 2 columnas debajo del mapa en tablet */
       }
 
-      .clinical-details {
-        grid-template-columns: repeat(2, 1fr);
+      .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
       }
     }
 
     /* ESCRITORIO: más de 1024px */
     @media (min-width: 1025px) {
-      .pets-grid {
-        grid-template-columns: repeat(3, 1fr); /* 3 columnas en escritorio */
+      .bins-grid {
+        grid-template-columns: repeat(5, 1fr); /* 5 columnas para los 5 contenedores */
       }
 
-      /* Dos paneles en vista de citas: formulario izquierda, resumen derecha */
-      .appointment-layout {
-        grid-template-columns: 1.6fr 1fr;
+      /* Vista 2: Mapa a la izquierda, lista de puntos a la derecha */
+      .points-layout {
+        grid-template-columns: 1.15fr 1fr;
       }
 
-      .summary-card {
+      .points-list {
+        grid-template-columns: 1fr;
+      }
+
+      .map-column {
         position: sticky;
-        top: calc(var(--nav-height) + 1.5rem);
+        top: 90px;
+      }
+
+      /* Vista 3: Formulario a la izquierda, métricas e historial a la derecha */
+      .impact-layout {
+        grid-template-columns: 1fr 1.45fr;
+      }
+
+      .impact-form-column {
+        order: 1;
+      }
+
+      .impact-data-column {
+        order: 2;
       }
     }
   </style>
@@ -671,30 +731,50 @@
 <body>
 
   <!-- ========================================================================
-       NAVEGACIÓN SUPERIOR FIJA (Idéntica en las 3 vistas)
+       ENCABEZADO Y NAVEGACIÓN PRINCIPAL (Superior en >=601px, Inferior en <=600px)
        ======================================================================== -->
-  <header class="navbar">
-    <div class="navbar-container">
-      <a href="#vista-mascotas" class="brand" data-target="vista-mascotas" aria-label="VetCare+ Inicio">
-        <span aria-hidden="true">🐾</span>
-        <span>VetCare+</span>
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#vista-clasificar" class="brand" data-nav="vista-clasificar" aria-label="EcoRuta Inicio">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+          <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/>
+          <path d="m14 16-3 3 3 3"/>
+          <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+          <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+          <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+        </svg>
+        <span>EcoRuta</span>
       </a>
 
-      <nav aria-label="Navegación principal">
+      <nav class="main-nav" aria-label="Menú principal">
         <ul class="nav-list">
           <li class="nav-item">
-            <button type="button" class="nav-btn" data-target="vista-mascotas" aria-current="page">
-              Mis Mascotas
+            <button type="button" class="nav-btn" data-nav="vista-clasificar" aria-current="page">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Clasificar</span>
             </button>
           </li>
           <li class="nav-item">
-            <button type="button" class="nav-btn" data-target="vista-citas">
-              Agendar Cita
+            <button type="button" class="nav-btn" data-nav="vista-puntos">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Puntos</span>
             </button>
           </li>
           <li class="nav-item">
-            <button type="button" class="nav-btn" data-target="vista-historial">
-              Historial Médico
+            <button type="button" class="nav-btn" data-nav="vista-impacto">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span>Mi Impacto</span>
             </button>
           </li>
         </ul>
@@ -705,463 +785,537 @@
   <main class="main-container">
 
     <!-- ======================================================================
-         VISTA 1: MIS MASCOTAS (INICIO)
-         Orden: Encabezado + acción rápida -> Tarjetas resumen -> Recordatorios
+         VISTA 1: GUÍA DE CLASIFICACIÓN (INICIO)
+         Orden: Saludo + Buscador -> Cuadrícula 5 tachos -> Consejos rápidos
          ====================================================================== -->
-    <section id="vista-mascotas" class="view-section active" role="region" aria-labelledby="titulo-mascotas">
-      <div class="view-header">
-        <div>
-          <h1 id="titulo-mascotas" class="view-title">Hola, Camila</h1>
-          <p class="view-subtitle">Gestiona el bienestar, vacunas y citas de tus compañeros.</p>
+    <section id="vista-clasificar" class="view-section active" aria-labelledby="h1-clasificar">
+      <div class="view-hero">
+        <h1 id="h1-clasificar">Hola, vecino. ¿Qué vamos a reciclar hoy?</h1>
+        <p>Busca cualquier residuo doméstico o consulta los contenedores estándar para separarlo bien.</p>
+      </div>
+
+      <!-- Barra de búsqueda de residuos -->
+      <div class="search-box">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="buscador-residuos" class="form-label">Buscar un residuo específico</label>
+          <input
+            type="search"
+            id="buscador-residuos"
+            class="form-control"
+            placeholder="Ej. botella de vidrio, caja de pizza, lata de atún, cáscara..."
+            autocomplete="off"
+          >
         </div>
-        <button type="button" class="btn btn-primary" data-target="vista-citas">
-          <span aria-hidden="true">+</span> Agendar Nueva Cita
-        </button>
+        <div id="resultado-busqueda" class="search-result-banner" role="status" aria-live="polite"></div>
       </div>
 
-      <h2 class="section-heading">Mascotas Registradas (3)</h2>
-      <div class="pets-grid">
-        <!-- Mascota 1 -->
-        <article class="card pet-card">
+      <!-- Cuadrícula de categorías de tachos -->
+      <h2 class="section-title">Contenedores por Código de Color</h2>
+      <div class="bins-grid" id="contenedor-tachos">
+        <!-- 1. Plástico y Metal -->
+        <article class="bin-card bin-plastic" data-category="plastico" data-keywords="botella plastico lata atun aluminio tetrapak bolsa envase">
           <div>
-            <div class="pet-card-header">
-              <div class="pet-avatar" aria-hidden="true">🐕</div>
-              <div>
-                <h3 class="pet-name">Max</h3>
-                <p class="pet-breed">Perro • Golden Retriever</p>
-              </div>
+            <div class="bin-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3V3z"/>
+              </svg>
+              <span class="bin-tag">Tacho Amarillo</span>
             </div>
-            <div style="margin-top: 0.85rem;">
-              <span class="badge badge-success">
-                <span aria-hidden="true">✓</span> Vacunas al día
-              </span>
-            </div>
+            <h3>Plástico y Metal</h3>
           </div>
-
-          <div class="pet-metrics">
-            <div>
-              <span class="metric-label">Edad</span>
-              <span class="metric-value">4 años</span>
-            </div>
-            <div>
-              <span class="metric-label">Peso</span>
-              <span class="metric-value">29.5 kg</span>
-            </div>
-            <div>
-              <span class="metric-label">Sexo</span>
-              <span class="metric-value">Macho</span>
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-outline" data-target="vista-historial" aria-label="Ver ficha médica detallada de Max">
-            Ver Ficha Médica
-          </button>
+          <p class="bin-examples">Botellas PET, envases de shampoo, latas de conserva y refresco, tapas.</p>
         </article>
 
-        <!-- Mascota 2 -->
-        <article class="card pet-card">
+        <!-- 2. Papel y Cartón -->
+        <article class="bin-card bin-paper" data-category="papel" data-keywords="papel carton caja periodico cuaderno revista folleto">
           <div>
-            <div class="pet-card-header">
-              <div class="pet-avatar" aria-hidden="true">🐈</div>
-              <div>
-                <h3 class="pet-name">Luna</h3>
-                <p class="pet-breed">Gato • Mestizo Europeo</p>
-              </div>
+            <div class="bin-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span class="bin-tag">Tacho Azul</span>
             </div>
-            <div style="margin-top: 0.85rem;">
-              <span class="badge badge-warning">
-                <span aria-hidden="true">⚠</span> Refuerzo próximo
-              </span>
-            </div>
+            <h3>Papel y Cartón</h3>
           </div>
-
-          <div class="pet-metrics">
-            <div>
-              <span class="metric-label">Edad</span>
-              <span class="metric-value">2 años</span>
-            </div>
-            <div>
-              <span class="metric-label">Peso</span>
-              <span class="metric-value">4.2 kg</span>
-            </div>
-            <div>
-              <span class="metric-label">Sexo</span>
-              <span class="metric-value">Hembra</span>
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-outline" data-target="vista-historial" aria-label="Ver ficha médica detallada de Luna">
-            Ver Ficha Médica
-          </button>
+          <p class="bin-examples">Cajas de cartón plegadas, periódicos, hojas usadas, cuadernos sin espiral.</p>
         </article>
 
-        <!-- Mascota 3 -->
-        <article class="card pet-card">
+        <!-- 3. Vidrio -->
+        <article class="bin-card bin-glass" data-category="vidrio" data-keywords="vidrio botella frasco mermelada tarro perfume">
           <div>
-            <div class="pet-card-header">
-              <div class="pet-avatar" aria-hidden="true">🐕‍🦺</div>
-              <div>
-                <h3 class="pet-name">Toby</h3>
-                <p class="pet-breed">Perro • Beagle</p>
-              </div>
+            <div class="bin-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M8 2h8M9 2v3l-2 4v11a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-2-4V2"/>
+              </svg>
+              <span class="bin-tag">Tacho Verde</span>
             </div>
-            <div style="margin-top: 0.85rem;">
-              <span class="badge badge-danger">
-                <span aria-hidden="true">!</span> Desparasitación vencida
-              </span>
-            </div>
+            <h3>Vidrio</h3>
           </div>
+          <p class="bin-examples">Botellas de bebidas, frascos de mermelada o café, envases de vidrio enteros.</p>
+        </article>
 
-          <div class="pet-metrics">
-            <div>
-              <span class="metric-label">Edad</span>
-              <span class="metric-value">6 años</span>
+        <!-- 4. Orgánicos -->
+        <article class="bin-card bin-organic" data-category="organico" data-keywords="organico cascara fruta verdura comida cafe huevo">
+          <div>
+            <div class="bin-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+              </svg>
+              <span class="bin-tag">Tacho Marrón</span>
             </div>
-            <div>
-              <span class="metric-label">Peso</span>
-              <span class="metric-value">13.8 kg</span>
-            </div>
-            <div>
-              <span class="metric-label">Sexo</span>
-              <span class="metric-value">Macho</span>
-            </div>
+            <h3>Orgánicos</h3>
           </div>
+          <p class="bin-examples">Restos de frutas y verduras, cáscaras de huevo, posos de café, hojas secas.</p>
+        </article>
 
-          <button type="button" class="btn btn-outline" data-target="vista-historial" aria-label="Ver ficha médica detallada de Toby">
-            Ver Ficha Médica
-          </button>
+        <!-- 5. No Aprovechables -->
+        <article class="bin-card bin-general" data-category="no-aprovechable" data-keywords="pizza servilleta pañal papel higienico envoltura tecnopor">
+          <div>
+            <div class="bin-header">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+              </svg>
+              <span class="bin-tag">Tacho Negro</span>
+            </div>
+            <h3>No Aprovechables</h3>
+          </div>
+          <p class="bin-examples">Cartón con grasa (caja de pizza sucia), servilletas usadas, tecnopor, pañales.</p>
         </article>
       </div>
 
-      <!-- Sección inferior de recordatorios próximos -->
-      <section aria-labelledby="titulo-recordatorios">
-        <h2 id="titulo-recordatorios" class="section-heading">Recordatorios Próximos</h2>
-        <div class="reminders-list">
-          <div class="reminder-item urgent">
-            <div class="reminder-info">
-              <h3>Desparasitación Interna — Toby</h3>
-              <p>Vencido hace 3 días • Se recomienda atención esta semana</p>
+      <!-- Sección inferior: Consejos rápidos antes de reciclar -->
+      <section aria-labelledby="h2-consejos">
+        <h2 id="h2-consejos" class="section-title">Consejos Rápidos Antes de Reciclar</h2>
+        <div class="tips-grid">
+          <div class="tip-card">
+            <div class="tip-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
             </div>
-            <button type="button" class="btn btn-primary" data-target="vista-citas">
-              Agendar Ahora
-            </button>
+            <div>
+              <h3>1. Limpio</h3>
+              <p>Enjuaga ligeramente botellas, latas y frascos para evitar malos olores y contaminación.</p>
+            </div>
           </div>
 
-          <div class="reminder-item">
-            <div class="reminder-info">
-              <h3>Vacuna Triple Felina (Refuerzo Anual) — Luna</h3>
-              <p>Programado para el 18 de diciembre de 2026</p>
+          <div class="tip-card">
+            <div class="tip-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="5"/>
+                <line x1="12" y1="1" x2="12" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="23"/>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                <line x1="1" y1="12" x2="3" y2="12"/>
+                <line x1="21" y1="12" x2="23" y2="12"/>
+              </svg>
             </div>
-            <button type="button" class="btn btn-outline" data-target="vista-citas">
-              Reservar Turno
-            </button>
+            <div>
+              <h3>2. Seco</h3>
+              <p>Escurre el agua restante. El papel y el cartón húmedos pierden su valor de reciclaje.</p>
+            </div>
           </div>
 
-          <div class="reminder-item">
-            <div class="reminder-info">
-              <h3>Control Dental Semestral — Max</h3>
-              <p>Recomendado a partir de enero de 2027</p>
+          <div class="tip-card">
+            <div class="tip-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="4 14 10 14 10 20"/>
+                <polyline points="20 10 14 10 14 4"/>
+                <line x1="14" y1="10" x2="21" y2="3"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+              </svg>
             </div>
-            <button type="button" class="btn btn-outline" data-target="vista-citas">
-              Reservar Turno
-            </button>
+            <div>
+              <h3>3. Aplastado</h3>
+              <p>Compacta botellas plásticas y pliega cajas de cartón para ahorrar hasta 70% de espacio.</p>
+            </div>
           </div>
         </div>
       </section>
     </section>
 
     <!-- ======================================================================
-         VISTA 2: AGENDAR CITA
-         Orden: Selector mascota -> Tipo servicio -> Fecha y hora -> Notas -> Confirmar
+         VISTA 2: PUNTOS DE ACOPIO
+         Orden: Filtros -> Mapa esquemático -> Lista de estaciones cercanas
          ====================================================================== -->
-    <section id="vista-citas" class="view-section" role="region" aria-labelledby="titulo-citas">
-      <div class="view-header">
-        <div>
-          <h1 id="titulo-citas" class="view-title">Agendar Cita Veterinaria</h1>
-          <p class="view-subtitle">Selecciona la mascota, el motivo de atención y el horario preferido.</p>
+    <section id="vista-puntos" class="view-section" aria-labelledby="h1-puntos">
+      <div class="view-hero">
+        <h1 id="h1-puntos">Puntos de Acopio Cercanos</h1>
+        <p>Filtra por material o distrito y selecciona una estación para ver horarios y ubicación.</p>
+      </div>
+
+      <!-- Filtros superiores -->
+      <div class="filters-bar">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filtro-material" class="form-label">Filtrar por material aceptado</label>
+          <select id="filtro-material" class="form-control">
+            <option value="todos">Todos los materiales</option>
+            <option value="Plástico">Plástico y Metal</option>
+            <option value="Papel">Papel y Cartón</option>
+            <option value="Vidrio">Vidrio</option>
+            <option value="Electrónicos">Residuos Electrónicos (RAEE)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filtro-distrito" class="form-label">Filtrar por distrito / zona</label>
+          <select id="filtro-distrito" class="form-control">
+            <option value="todos">Todos los distritos</option>
+            <option value="Miraflores">Miraflores</option>
+            <option value="San Isidro">San Isidro</option>
+            <option value="Surco">Santiago de Surco</option>
+          </select>
         </div>
       </div>
 
-      <div class="appointment-layout">
-        <!-- Panel Izquierdo: Formulario -->
-        <form id="form-cita" class="card" novalidate>
-          <!-- 1. Selector de mascota -->
-          <div class="form-group">
-            <label for="select-mascota" class="form-label">1. Selecciona la mascota</label>
-            <select id="select-mascota" name="mascota" class="form-control">
-              <option value="Max (Golden Retriever)">Max — Golden Retriever</option>
-              <option value="Luna (Gato Mestizo)">Luna — Gato Mestizo</option>
-              <option value="Toby (Beagle)">Toby — Beagle</option>
-            </select>
+      <!-- Contenedor responsive (Mapa + Lista) -->
+      <div class="points-layout">
+        <!-- Columna Mapa Esquemático -->
+        <div class="map-column">
+          <div class="schematic-map" role="region" aria-label="Mapa esquemático de estaciones de reciclaje">
+            <div class="map-road-h" aria-hidden="true"></div>
+            <div class="map-road-v" aria-hidden="true"></div>
+            <div class="map-park" aria-hidden="true">Parque Central</div>
+
+            <button type="button" class="map-pin selected" style="top: 32%; left: 28%;" data-point="punto-1" aria-label="Seleccionar Estación Parque Kennedy">
+              📍 P1
+            </button>
+            <button type="button" class="map-pin" style="top: 68%; left: 65%;" data-point="punto-2" aria-label="Seleccionar Punto Verde El Olivar">
+              📍 P2
+            </button>
+            <button type="button" class="map-pin" style="top: 35%; left: 76%;" data-point="punto-3" aria-label="Seleccionar Centro de Acopio Higuereta">
+              📍 P3
+            </button>
           </div>
-
-          <!-- 2. Tipo de servicio -->
-          <fieldset class="form-group" style="border: none;">
-            <legend class="form-label">2. Tipo de servicio requerido</legend>
-            <div class="service-options">
-              <div class="service-option">
-                <input type="radio" id="serv-consulta" name="servicio" value="Consulta General" checked>
-                <label for="serv-consulta">
-                  <span>🩺 Consulta General</span>
-                  <span>S/ 60</span>
-                </label>
-              </div>
-              <div class="service-option">
-                <input type="radio" id="serv-vacuna" name="servicio" value="Vacunación">
-                <label for="serv-vacuna">
-                  <span>💉 Vacunación</span>
-                  <span>S/ 75</span>
-                </label>
-              </div>
-              <div class="service-option">
-                <input type="radio" id="serv-bano" name="servicio" value="Baño y Peluquería">
-                <label for="serv-bano">
-                  <span>🛁 Baño / Peluquería</span>
-                  <span>S/ 50</span>
-                </label>
-              </div>
-              <div class="service-option">
-                <input type="radio" id="serv-emergencia" name="servicio" value="Atención de Emergencia">
-                <label for="serv-emergencia">
-                  <span>🚨 Emergencia</span>
-                  <span>S/ 110</span>
-                </label>
-              </div>
-            </div>
-          </fieldset>
-
-          <!-- 3. Fecha y franjas horarias -->
-          <div class="form-group">
-            <label for="input-fecha" class="form-label">3. Fecha de atención</label>
-            <input type="date" id="input-fecha" name="fecha" class="form-control" value="2026-12-10" min="2026-12-06">
-          </div>
-
-          <fieldset class="form-group" style="border: none;">
-            <legend class="form-label">Franja horaria disponible</legend>
-            <div class="time-slots">
-              <div class="slot-option">
-                <input type="radio" id="hora-09" name="hora" value="09:00 AM" checked>
-                <label for="hora-09">09:00 AM</label>
-              </div>
-              <div class="slot-option">
-                <input type="radio" id="hora-11" name="hora" value="11:30 AM">
-                <label for="hora-11">11:30 AM</label>
-              </div>
-              <div class="slot-option">
-                <input type="radio" id="hora-15" name="hora" value="03:00 PM">
-                <label for="hora-15">03:00 PM</label>
-              </div>
-              <div class="slot-option">
-                <input type="radio" id="hora-17" name="hora" value="05:30 PM">
-                <label for="hora-17">05:30 PM</label>
-              </div>
-            </div>
-          </fieldset>
-
-          <!-- 4. Notas o síntomas -->
-          <div class="form-group">
-            <label for="input-notas" class="form-label">4. Notas adicionales o síntomas observados (opcional)</label>
-            <textarea id="input-notas" name="notas" class="form-control" placeholder="Ej. Presenta leve decaimiento desde ayer o requiere corte de uñas..."></textarea>
-          </div>
-
-          <!-- 5. Botón de confirmación -->
-          <button type="submit" class="btn btn-primary" style="width: 100%;">
-            Confirmar Reserva de Cita
-          </button>
-
-          <div id="cita-feedback" class="feedback-banner" role="status" aria-live="polite">
-            ✓ ¡Cita confirmada con éxito! Hemos enviado el comprobante y recordatorio a tu correo.
-          </div>
-        </form>
-
-        <!-- Panel Derecho (en escritorio): Resumen de la reserva -->
-        <aside class="card summary-card" aria-labelledby="titulo-resumen">
-          <h2 id="titulo-resumen" class="section-heading">Resumen de la Reserva</h2>
-          <p style="font-size: 0.9rem; color: var(--color-muted);">Verifica los datos antes de confirmar tu turno en Clínica VetCare+ Sede Central.</p>
-          <ul class="summary-list">
-            <li>
-              <span>Paciente:</span>
-              <strong id="resumen-mascota">Max (Golden Retriever)</strong>
-            </li>
-            <li>
-              <span>Servicio:</span>
-              <strong id="resumen-servicio">Consulta General</strong>
-            </li>
-            <li>
-              <span>Fecha:</span>
-              <strong id="resumen-fecha">2026-12-10</strong>
-            </li>
-            <li>
-              <span>Horario:</span>
-              <strong id="resumen-hora">09:00 AM</strong>
-            </li>
-            <li>
-              <span>Modalidad:</span>
-              <strong>Presencial en Clínica</strong>
-            </li>
-          </ul>
-          <p style="font-size: 0.85rem; color: var(--color-primary); font-weight: 600;">
-            * Puedes reprogramar sin costo hasta 4 horas antes de la cita.
+          <p id="detalle-ruta" class="map-legend" role="status" aria-live="polite">
+            Estación seleccionada: <strong>Estación Parque Kennedy (P1)</strong> — A 450 m de tu ubicación estimada.
           </p>
-        </aside>
+        </div>
+
+        <!-- Columna Lista de Tarjetas de Puntos -->
+        <div class="points-list" id="lista-puntos">
+          <!-- Punto 1 -->
+          <article class="card point-card selected" id="punto-1" data-district="Miraflores" data-materials="Plástico,Papel,Vidrio">
+            <div class="point-header">
+              <h3>P1. Estación Parque Kennedy</h3>
+              <span class="point-badge">Miraflores • 450 m</span>
+            </div>
+            <p><strong>Dirección:</strong> Av. José Larco 400 (Ingreso lateral)</p>
+            <p><strong>Horario:</strong> Lunes a Domingo, 8:00 a. m. – 8:00 p. m.</p>
+            <div class="materials-tags" aria-label="Materiales recibidos">
+              <span class="mat-tag">Plástico</span>
+              <span class="mat-tag">Papel</span>
+              <span class="mat-tag">Vidrio</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-select-point" data-point="punto-1" data-name="Estación Parque Kennedy (P1)" data-dist="450 m">
+              Ver Ubicación en Mapa
+            </button>
+          </article>
+
+          <!-- Punto 2 -->
+          <article class="card point-card" id="punto-2" data-district="San Isidro" data-materials="Plástico,Papel,Electrónicos">
+            <div class="point-header">
+              <h3>P2. Punto Verde El Olivar</h3>
+              <span class="point-badge">San Isidro • 1.2 km</span>
+            </div>
+            <p><strong>Dirección:</strong> Calle La República 210, esquina con Bosque El Olivar</p>
+            <p><strong>Horario:</strong> Martes a Sábado, 9:00 a. m. – 6:00 p. m.</p>
+            <div class="materials-tags" aria-label="Materiales recibidos">
+              <span class="mat-tag">Plástico</span>
+              <span class="mat-tag">Papel</span>
+              <span class="mat-tag">Electrónicos</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-select-point" data-point="punto-2" data-name="Punto Verde El Olivar (P2)" data-dist="1.2 km">
+              Ver Ubicación en Mapa
+            </button>
+          </article>
+
+          <!-- Punto 3 -->
+          <article class="card point-card" id="punto-3" data-district="Surco" data-materials="Vidrio,Papel,Plástico,Electrónicos">
+            <div class="point-header">
+              <h3>P3. Centro de Acopio Higuereta</h3>
+              <span class="point-badge">Surco • 2.4 km</span>
+            </div>
+            <p><strong>Dirección:</strong> Av. Aviación 4850, Estación Cabitos</p>
+            <p><strong>Horario:</strong> Lunes a Sábado, 7:30 a. m. – 7:00 p. m.</p>
+            <div class="materials-tags" aria-label="Materiales recibidos">
+              <span class="mat-tag">Plástico</span>
+              <span class="mat-tag">Papel</span>
+              <span class="mat-tag">Vidrio</span>
+              <span class="mat-tag">Electrónicos</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-select-point" data-point="punto-3" data-name="Centro de Acopio Higuereta (P3)" data-dist="2.4 km">
+              Ver Ubicación en Mapa
+            </button>
+          </article>
+        </div>
       </div>
     </section>
 
     <!-- ======================================================================
-         VISTA 3: HISTORIAL MÉDICO
-         Orden: Filtro por mascota -> Línea de tiempo cronológica -> Botón receta
+         VISTA 3: MI IMPACTO Y REGISTRO
+         Orden: Resumen 3 métricas -> Formulario entrega -> Historial reciente
          ====================================================================== -->
-    <section id="vista-historial" class="view-section" role="region" aria-labelledby="titulo-historial">
-      <div class="view-header">
-        <div>
-          <h1 id="titulo-historial" class="view-title">Historial Médico Clínico</h1>
-          <p class="view-subtitle">Consulta diagnósticos previos, control de peso, vacunas y recetas emitidas.</p>
+    <section id="vista-impacto" class="view-section" aria-labelledby="h1-impacto">
+      <div class="view-hero">
+        <h1 id="h1-impacto">Mi Impacto Ambiental y Registro</h1>
+        <p>Registra cada entrega en un punto de acopio y sigue tu aporte mensual al planeta.</p>
+      </div>
+
+      <div class="impact-layout">
+        <!-- Columna Datos: 3 Métricas Clave + Historial -->
+        <div class="impact-data-column">
+          <h2 class="section-title">Resumen de este Mes</h2>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-value" id="stat-kg">14.5 kg</div>
+              <div class="metric-label">Reciclados en el mes</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value" id="stat-puntos">290 pts</div>
+              <div class="metric-label">EcoPuntos acumulados</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-value" id="stat-co2">21.8 kg</div>
+              <div class="metric-label">CO₂ evitado (≈ 2 árboles)</div>
+            </div>
+          </div>
+
+          <h2 class="section-title">Historial de Entregas Recientes</h2>
+          <div class="table-wrapper">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th scope="col">Fecha</th>
+                  <th scope="col">Material</th>
+                  <th scope="col">Punto de Entrega</th>
+                  <th scope="col">Peso</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-historial">
+                <tr>
+                  <td>02/12/2026</td>
+                  <td>Plástico y Metal</td>
+                  <td>Estación Parque Kennedy</td>
+                  <td><strong>4.5 kg</strong></td>
+                </tr>
+                <tr>
+                  <td>24/11/2026</td>
+                  <td>Papel y Cartón</td>
+                  <td>Punto Verde El Olivar</td>
+                  <td><strong>6.0 kg</strong></td>
+                </tr>
+                <tr>
+                  <td>15/11/2026</td>
+                  <td>Vidrio</td>
+                  <td>Estación Parque Kennedy</td>
+                  <td><strong>4.0 kg</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
 
-      <!-- Filtro por mascota -->
-      <div class="filter-bar">
-        <label for="filtro-historial" class="form-label">Filtrar registros por mascota</label>
-        <select id="filtro-historial" class="form-control">
-          <option value="todas">Todas las mascotas (Max, Luna, Toby)</option>
-          <option value="Max">Max — Golden Retriever</option>
-          <option value="Luna">Luna — Gato Mestizo</option>
-          <option value="Toby">Toby — Beagle</option>
-        </select>
-      </div>
+        <!-- Columna Formulario de Registro -->
+        <div class="impact-form-column">
+          <form id="form-entrega" class="card">
+            <h2 class="section-title">Registrar Nueva Entrega</h2>
 
-      <!-- Línea de tiempo cronológica -->
-      <div class="timeline" id="lista-historial">
-        <!-- Registro 1 -->
-        <article class="card timeline-card" data-pet="Max">
-          <div class="timeline-meta">
-            <span class="timeline-date">14 de Noviembre, 2026</span>
-            <span class="badge badge-success">✓ Control Completado • Max</span>
-          </div>
-          <h2 class="timeline-title">Control Preventivo Anual y Vacuna Séxtuple</h2>
-          <p>Paciente en excelente estado general. Mucosas rosadas, auscultación cardiopulmonar normal.</p>
-          
-          <div class="clinical-details">
-            <div><strong>Peso registrado:</strong> 29.5 kg (+0.3 kg)</div>
-            <div><strong>Veterinario:</strong> Dra. Valeria Mendoza</div>
-            <div><strong>Vacuna aplicada:</strong> Óctuple Canina (Lote #8841)</div>
-            <div><strong>Receta / Indicaciones:</strong> Condroprotector 1 tab/día por 30 días</div>
-          </div>
+            <div class="form-group">
+              <label for="reg-material" class="form-label">Tipo de material entregado</label>
+              <select id="reg-material" class="form-control" required>
+                <option value="Plástico y Metal">Plástico y Metal (Tacho Amarillo)</option>
+                <option value="Papel y Cartón">Papel y Cartón (Tacho Azul)</option>
+                <option value="Vidrio">Vidrio (Tacho Verde)</option>
+                <option value="Residuos Electrónicos">Residuos Electrónicos (RAEE)</option>
+              </select>
+            </div>
 
-          <button type="button" class="btn btn-outline" onclick="alert('Descargando receta médica PDF de Max (14/11/2026)...')" aria-label="Descargar receta médica de Max del 14 de noviembre">
-            <span aria-hidden="true">📄</span> Descargar Receta y Certificado
-          </button>
-        </article>
+            <div class="form-group">
+              <label for="reg-peso" class="form-label">Peso aproximado (en kilogramos)</label>
+              <input
+                type="number"
+                id="reg-peso"
+                class="form-control"
+                min="0.5"
+                max="100"
+                step="0.5"
+                value="2.5"
+                required
+              >
+            </div>
 
-        <!-- Registro 2 -->
-        <article class="card timeline-card" data-pet="Luna">
-          <div class="timeline-meta">
-            <span class="timeline-date">02 de Octubre, 2026</span>
-            <span class="badge badge-success">✓ Consulta Médica • Luna</span>
-          </div>
-          <h2 class="timeline-title">Evaluación Dermatológica por Alergia Estacional</h2>
-          <p>Se observa leve prurito en zona auricular sin presencia de ácaros. Limpieza ótica realizada en consulta.</p>
-          
-          <div class="clinical-details">
-            <div><strong>Peso registrado:</strong> 4.2 kg (Estable)</div>
-            <div><strong>Veterinario:</strong> Dr. Andrés Paredes</div>
-            <div><strong>Diagnóstico:</strong> Otitis externa leve</div>
-            <div><strong>Receta / Indicaciones:</strong> Gotas óticas cada 12h por 7 días</div>
-          </div>
+            <div class="form-group">
+              <label for="reg-punto" class="form-label">Punto de acopio donde entregaste</label>
+              <select id="reg-punto" class="form-control" required>
+                <option value="Estación Parque Kennedy">Estación Parque Kennedy (Miraflores)</option>
+                <option value="Punto Verde El Olivar">Punto Verde El Olivar (San Isidro)</option>
+                <option value="Centro de Acopio Higuereta">Centro de Acopio Higuereta (Surco)</option>
+              </select>
+            </div>
 
-          <button type="button" class="btn btn-outline" onclick="alert('Descargando receta médica PDF de Luna (02/10/2026)...')" aria-label="Descargar receta médica de Luna del 2 de octubre">
-            <span aria-hidden="true">📄</span> Visualizar / Descargar Receta
-          </button>
-        </article>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              Guardar Entrega y Sumar Puntos
+            </button>
 
-        <!-- Registro 3 -->
-        <article class="card timeline-card" data-pet="Toby">
-          <div class="timeline-meta">
-            <span class="timeline-date">19 de Agosto, 2026</span>
-            <span class="badge badge-warning">⚠ Seguimiento Nutricional • Toby</span>
-          </div>
-          <h2 class="timeline-title">Control de Peso y Perfil Bioquímico</h2>
-          <p>Hemograma completo dentro de parámetros normales. Se ajusta ración diaria para prevenir sobrepeso.</p>
-          
-          <div class="clinical-details">
-            <div><strong>Peso registrado:</strong> 13.8 kg (-0.4 kg)</div>
-            <div><strong>Veterinario:</strong> Dra. Valeria Mendoza</div>
-            <div><strong>Exámenes:</strong> Perfil Hepático y Renal Normal</div>
-            <div><strong>Receta / Indicaciones:</strong> Dieta Light 180g repartidos en 2 tomas</div>
-          </div>
-
-          <button type="button" class="btn btn-outline" onclick="alert('Descargando resultados de laboratorio y receta de Toby...')" aria-label="Descargar comprobante médico de Toby del 19 de agosto">
-            <span aria-hidden="true">📄</span> Descargar Informe y Receta
-          </button>
-        </article>
+            <div id="confirmacion-entrega" class="live-alert" role="status" aria-live="polite"></div>
+          </form>
+        </div>
       </div>
     </section>
 
   </main>
 
   <!-- ========================================================================
-       JAVASCRIPT MÍNIMO: Cambio entre vistas, estado activo y feedback de cita
+       JAVASCRIPT MÍNIMO: Navegación, filtros y registro simulado
        ======================================================================== -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      /* 1. Alternar entre las 3 vistas y actualizar aria-current="page" */
+      const navTriggers = document.querySelectorAll('[data-nav]');
       const navButtons = document.querySelectorAll('.nav-btn');
-      const viewTriggers = document.querySelectorAll('[data-target]');
       const sections = document.querySelectorAll('.view-section');
 
-      // Función para cambiar de vista y actualizar aria-current="page"
-      function switchView(targetId) {
-        sections.forEach(sec => {
-          sec.classList.toggle('active', sec.id === targetId);
-        });
-
+      function cambiarVista(targetId) {
+        sections.forEach(sec => sec.classList.toggle('active', sec.id === targetId));
         navButtons.forEach(btn => {
-          if (btn.dataset.target === targetId) {
+          if (btn.dataset.nav === targetId) {
             btn.setAttribute('aria-current', 'page');
           } else {
             btn.removeAttribute('aria-current');
           }
         });
-
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      // Asignar eventos a navegación y botones internos que cambian de vista
-      viewTriggers.forEach(trigger => {
-        trigger.addEventListener('click', (e) => {
+      navTriggers.forEach(el => {
+        el.addEventListener('click', (e) => {
           e.preventDefault();
-          const targetId = trigger.dataset.target;
-          if (targetId) switchView(targetId);
+          cambiarVista(el.dataset.nav);
         });
       });
 
-      // Actualización dinámica simple del resumen de cita y feedback al enviar
-      const formCita = document.getElementById('form-cita');
-      const feedbackBanner = document.getElementById('cita-feedback');
+      /* 2. Buscador inteligente en Vista 1 (Guía de Clasificación) */
+      const buscador = document.getElementById('buscador-residuos');
+      const bannerBusqueda = document.getElementById('resultado-busqueda');
+      const tarjetasTachos = document.querySelectorAll('.bin-card');
 
-      formCita.addEventListener('change', () => {
-        document.getElementById('resumen-mascota').textContent = document.getElementById('select-mascota').value;
-        const servicio = formCita.querySelector('input[name="servicio"]:checked');
-        if (servicio) document.getElementById('resumen-servicio').textContent = servicio.value;
-        document.getElementById('resumen-fecha').textContent = document.getElementById('input-fecha').value;
-        const hora = formCita.querySelector('input[name="hora"]:checked');
-        if (hora) document.getElementById('resumen-hora').textContent = hora.value;
+      const diccionarioResiduos = [
+        { palabras: ['botella', 'plastico', 'pet', 'lata', 'atun', 'aluminio', 'tapa', 'envase'], tacho: 'Tacho Amarillo (Plástico y Metal)', consejo: 'Enjuágalo, escúrrelo y aplástalo antes de depositarlo.' },
+        { palabras: ['papel', 'carton', 'caja', 'periodico', 'cuaderno', 'revista'], tacho: 'Tacho Azul (Papel y Cartón)', consejo: 'Asegúrate de que esté limpio, seco y pliega las cajas.' },
+        { palabras: ['vidrio', 'frasco', 'mermelada', 'tarro'], tacho: 'Tacho Verde (Vidrio)', consejo: 'Retira la tapa metálica o plástica y deposítalo entero.' },
+        { palabras: ['cascara', 'fruta', 'verdura', 'comida', 'cafe', 'huevo', 'organico'], tacho: 'Tacho Marrón (Orgánicos)', consejo: 'Ideal para compostaje doméstico o municipal.' },
+        { palabras: ['pizza', 'servilleta', 'pañal', 'tecnopor', 'higienico', 'sucio'], tacho: 'Tacho Negro (No Aprovechables)', consejo: 'El cartón manchado con grasa o comida no se puede reciclar.' }
+      ];
+
+      buscador.addEventListener('input', (e) => {
+        const query = e.target.value.trim().toLowerCase();
+        tarjetasTachos.forEach(card => card.classList.remove('highlight'));
+
+        if (!query) {
+          bannerBusqueda.classList.remove('visible');
+          return;
+        }
+
+        const coincidencia = diccionarioResiduos.find(item =>
+          item.palabras.some(p => query.includes(p) || p.includes(query))
+        );
+
+        if (coincidencia) {
+          bannerBusqueda.innerHTML = `Deposítalo en: <strong>${coincidencia.tacho}</strong>. ${coincidencia.consejo}`;
+          bannerBusqueda.classList.add('visible');
+
+          tarjetasTachos.forEach(card => {
+            if (coincidencia.tacho.toLowerCase().includes(card.querySelector('h3').textContent.toLowerCase())) {
+              card.classList.add('highlight');
+            }
+          });
+        } else {
+          bannerBusqueda.textContent = `No encontramos "${e.target.value}". Si está limpio y seco, revisa el material principal o consulta los contenedores abajo.`;
+          bannerBusqueda.classList.add('visible');
+        }
       });
 
-      formCita.addEventListener('submit', (e) => {
+      /* 3. Filtros y selección de estaciones en Vista 2 (Puntos de Acopio) */
+      const filtroMat = document.getElementById('filtro-material');
+      const filtroDist = document.getElementById('filtro-distrito');
+      const tarjetasPuntos = document.querySelectorAll('.point-card');
+      const pinesMapa = document.querySelectorAll('.map-pin');
+      const textoRuta = document.getElementById('detalle-ruta');
+
+      function filtrarPuntos() {
+        const mat = filtroMat.value;
+        const dist = filtroDist.value;
+
+        tarjetasPuntos.forEach(card => {
+          const coincideDist = (dist === 'todos' || card.dataset.district === dist);
+          const coincideMat = (mat === 'todos' || card.dataset.materials.includes(mat));
+          card.style.display = (coincideDist && coincideMat) ? 'block' : 'none';
+        });
+      }
+
+      filtroMat.addEventListener('change', filtrarPuntos);
+      filtroDist.addEventListener('change', filtrarPuntos);
+
+      function seleccionarPunto(pointId) {
+        tarjetasPuntos.forEach(c => c.classList.toggle('selected', c.id === pointId));
+        pinesMapa.forEach(p => p.classList.toggle('selected', p.dataset.point === pointId));
+
+        const cardActiva = document.getElementById(pointId);
+        if (cardActiva) {
+          const nombre = cardActiva.querySelector('h3').textContent;
+          const badge = cardActiva.querySelector('.point-badge').textContent;
+          textoRuta.innerHTML = `Estación seleccionada: <strong>${nombre}</strong> (${badge}).`;
+        }
+      }
+
+      document.querySelectorAll('.btn-select-point, .map-pin').forEach(btn => {
+        btn.addEventListener('click', () => seleccionarPunto(btn.dataset.point));
+      });
+
+      /* 4. Registro simulado de entrega y actualización de métricas en Vista 3 */
+      let totalKg = 14.5;
+      let totalPuntos = 290;
+
+      const formEntrega = document.getElementById('form-entrega');
+      const tablaHistorial = document.getElementById('tabla-historial');
+      const alertaEntrega = document.getElementById('confirmacion-entrega');
+
+      formEntrega.addEventListener('submit', (e) => {
         e.preventDefault();
-        feedbackBanner.classList.add('visible');
-        feedbackBanner.focus();
-      });
+        const material = document.getElementById('reg-material').value;
+        const peso = parseFloat(document.getElementById('reg-peso').value) || 1;
+        const punto = document.getElementById('reg-punto').value;
 
-      // Filtro simple por mascota en Historial Médico
-      const filtroHistorial = document.getElementById('filtro-historial');
-      const tarjetasHistorial = document.querySelectorAll('.timeline-card');
+        // Actualizar estadísticas
+        totalKg += peso;
+        const puntosGanados = Math.round(peso * 20);
+        totalPuntos += puntosGanados;
+        const co2Ahorrado = (totalKg * 1.5).toFixed(1);
+        const arboles = Math.max(1, Math.round(totalKg / 7));
 
-      filtroHistorial.addEventListener('change', (e) => {
-        const seleccion = e.target.value;
-        tarjetasHistorial.forEach(card => {
-          card.style.display = (seleccion === 'todas' || card.dataset.pet === seleccion) ? 'block' : 'none';
-        });
+        document.getElementById('stat-kg').textContent = `${totalKg.toFixed(1)} kg`;
+        document.getElementById('stat-puntos').textContent = `${totalPuntos} pts`;
+        document.getElementById('stat-co2').textContent = `${co2Ahorrado} kg`;
+        document.querySelector('#stat-co2 + .metric-label').textContent = `CO₂ evitado (≈ ${arboles} árboles)`;
+
+        // Insertar fila nueva al inicio de la tabla
+        const fila = document.createElement('tr');
+        fila.innerHTML = `
+          <td>06/12/2026</td>
+          <td>${material}</td>
+          <td>${punto}</td>
+          <td><strong>${peso.toFixed(1)} kg</strong></td>
+        `;
+        tablaHistorial.prepend(fila);
+
+        // Anunciar confirmación accesible
+        alertaEntrega.textContent = `✓ ¡Entrega registrada! Sumaste ${peso.toFixed(1)} kg de ${material} (+${puntosGanados} EcoPuntos).`;
+        alertaEntrega.classList.add('visible');
       });
     });
   </script>
