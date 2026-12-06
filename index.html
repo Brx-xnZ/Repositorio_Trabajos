@@ -1,200 +1,1169 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reserva de espacios</title>
-<style>
-  :root { --primary:#1F4E79; --bg:#F5F7FA; --text:#1A1A1A; --ok:#1B5E20; --bad:#8B0000; --border:#C7CED6; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui, sans-serif; background:var(--bg); color:var(--text); font-size:16px; line-height:1.5; }
-  header { background:var(--primary); color:#fff; padding:12px 16px; }
-  header h1 { margin:0 0 8px; font-size:1.25rem; }
-  nav ul { list-style:none; display:flex; gap:8px; flex-wrap:wrap; margin:0; padding:0; }
-  nav a { color:#fff; text-decoration:none; padding:8px 12px; border-radius:6px; display:inline-block; min-height:44px; line-height:28px; }
-  nav a[aria-current="page"] { background:#fff; color:var(--primary); font-weight:bold; }
-  :focus-visible { outline:3px solid #FFB000; outline-offset:2px; }
-  main { padding:16px; max-width:960px; margin:auto; }
-  .view { display:none; } .view.activa { display:block; }
-  .card { background:#fff; border:1px solid var(--border); border-radius:8px; padding:16px; margin-bottom:12px; }
-  label { display:block; font-weight:600; margin-bottom:4px; }
-  input, select { width:100%; min-height:44px; padding:8px; font-size:1rem; border:1px solid #6B6B6B; border-radius:6px; margin-bottom:12px; }
-  button { min-height:44px; padding:10px 18px; font-size:1rem; background:var(--primary); color:#fff; border:none; border-radius:6px; cursor:pointer; }
-  .libre { color:var(--ok); font-weight:bold; }
-  .ocupado { color:var(--bad); font-weight:bold; }
-  .msg { color:var(--bad); }
-  .grid { display:grid; gap:12px; grid-template-columns:1fr; }
-  .form-fila { display:grid; gap:12px; grid-template-columns:1fr; }
-  @media (min-width:700px) {
-    .grid { grid-template-columns:1fr 1fr; }
-    .form-fila { grid-template-columns:1fr 1fr 1fr; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VetCare+ | Portal de Gestión Veterinaria</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES Y RESET BASE (Contraste >= 4.5:1 y tipografía accesible 16px)
+       ========================================================================== */
+    :root {
+      --color-primary: #0F625B;       /* Verde esmeralda oscuro (Contraste > 7:1 sobre blanco) */
+      --color-primary-hover: #0A4742;
+      --color-primary-light: #E6F2F1;
+      --color-secondary: #1E293B;     /* Texto principal oscuro (Contraste > 12:1) */
+      --color-muted: #475569;         /* Texto secundario (Contraste > 7:1) */
+      --color-bg: #F8FAFC;            /* Fondo general suave */
+      --color-surface: #FFFFFF;       /* Fondo de tarjetas */
+      --color-border: #CBD5E1;        /* Bordes definidos */
+      
+      /* Estados semánticos con alto contraste */
+      --color-success-bg: #DCFCE7;
+      --color-success-text: #14532D;
+      --color-warning-bg: #FEF3C7;
+      --color-warning-text: #78350F;
+      --color-danger-bg: #FEE2E2;
+      --color-danger-text: #7F1D1D;
+
+      --focus-ring: 3px solid #D97706; /* Anillo de foco de alto contraste */
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --nav-height: 68px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--color-bg);
+      color: var(--color-secondary);
+      line-height: 1.5;
+      padding-top: var(--nav-height);
+    }
+
+    /* Foco visible accesible para navegación por teclado */
+    :focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       2. NAVEGACIÓN SUPERIOR FIJA (Menú horizontal idéntico en las 3 vistas)
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background-color: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-sm);
+      z-index: 100;
+    }
+
+    .navbar-container {
+      max-width: 1200px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--color-primary);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      height: 100%;
+      gap: 0.25rem;
+    }
+
+    .nav-item {
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 4px solid transparent;
+      color: var(--color-muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      height: 100%;
+      min-width: 44px;
+      padding: 0 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--color-primary);
+      background-color: var(--color-primary-light);
+    }
+
+    /* Estado activo marcado visualmente + aria-current="page" */
+    .nav-btn[aria-current="page"] {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+      background-color: var(--color-primary-light);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. CONTENEDOR PRINCIPAL Y SISTEMA DE VISTAS
+       ========================================================================== */
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .view-header {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .view-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--color-secondary);
+      line-height: 1.2;
+    }
+
+    .view-subtitle {
+      color: var(--color-muted);
+      font-size: 1rem;
+      margin-top: 0.25rem;
+    }
+
+    .section-heading {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      color: var(--color-secondary);
+    }
+
+    /* ==========================================================================
+       4. COMPONENTES REUTILIZABLES (Botones, Insignias, Tarjetas)
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.65rem 1.25rem;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+    }
+
+    .btn-outline {
+      background-color: var(--color-surface);
+      color: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--color-primary-light);
+    }
+
+    /* Insignias de estado con icono + texto (no dependen solo del color) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .badge-success {
+      background-color: var(--color-success-bg);
+      color: var(--color-success-text);
+    }
+
+    .badge-warning {
+      background-color: var(--color-warning-bg);
+      color: var(--color-warning-text);
+    }
+
+    .badge-danger {
+      background-color: var(--color-danger-bg);
+      color: var(--color-danger-text);
+    }
+
+    .card {
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ==========================================================================
+       5. VISTA 1: MIS MASCOTAS (Tarjetas de mascotas + Recordatorios)
+       ========================================================================== */
+    .pets-grid {
+      display: grid;
+      grid-template-columns: 1fr; /* Móvil por defecto */
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
+    }
+
+    .pet-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .pet-card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .pet-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-primary-light);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 2px solid var(--color-primary);
+    }
+
+    .pet-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .pet-breed {
+      color: var(--color-muted);
+      font-size: 0.9rem;
+    }
+
+    .pet-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      background-color: var(--color-bg);
+      padding: 0.75rem;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--color-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--color-secondary);
+    }
+
+    .reminders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .reminder-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      background-color: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-left: 5px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+    }
+
+    .reminder-item.urgent {
+      border-left-color: #B45309;
+    }
+
+    .reminder-info h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .reminder-info p {
+      font-size: 0.9rem;
+      color: var(--color-muted);
+    }
+
+    /* ==========================================================================
+       6. VISTA 2: AGENDAR CITA (Formulario + Resumen lateral en escritorio)
+       ========================================================================== */
+    .appointment-layout {
+      display: grid;
+      grid-template-columns: 1fr; /* Móvil y tablet */
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .form-group {
+      margin-bottom: 1.35rem;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--color-secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.65rem 0.85rem;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--color-secondary);
+      background-color: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    .form-control:focus {
+      border-color: var(--color-primary);
+    }
+
+    textarea.form-control {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* Opciones de tipo de servicio accesibles con radio inputs */
+    .service-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.65rem;
+      border: none;
+    }
+
+    .service-option {
+      position: relative;
+    }
+
+    .service-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .service-option label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background-color: var(--color-surface);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .service-option input[type="radio"]:checked + label {
+      border-color: var(--color-primary);
+      background-color: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+
+    .service-option input[type="radio"]:focus-visible + label {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Selector de franjas horarias */
+    .time-slots {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    .slot-option {
+      position: relative;
+    }
+
+    .slot-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .slot-option label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.5rem;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      cursor: pointer;
+      background-color: var(--color-surface);
+    }
+
+    .slot-option input[type="radio"]:checked + label {
+      background-color: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #FFFFFF;
+    }
+
+    .slot-option input[type="radio"]:focus-visible + label {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .summary-card {
+      background-color: var(--color-primary-light);
+      border: 2px solid var(--color-primary);
+    }
+
+    .summary-list {
+      list-style: none;
+      margin: 1rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(15, 98, 91, 0.2);
+      padding-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .feedback-banner {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      background-color: var(--color-success-bg);
+      color: var(--color-success-text);
+      border: 2px solid var(--color-success-text);
+      font-weight: 600;
+    }
+
+    .feedback-banner.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       7. VISTA 3: HISTORIAL MÉDICO (Filtro + Línea de tiempo cronológica)
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+      max-width: 400px;
+    }
+
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      border-left: 3px solid var(--color-primary);
+      padding-left: 1.25rem;
+      margin-left: 0.5rem;
+    }
+
+    .timeline-card {
+      position: relative;
+    }
+
+    .timeline-card::before {
+      content: "";
+      position: absolute;
+      left: -1.75rem;
+      top: 1.35rem;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--color-primary);
+      border: 3px solid var(--color-bg);
+    }
+
+    .timeline-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .timeline-date {
+      font-weight: 700;
+      color: var(--color-primary);
+      font-size: 0.95rem;
+    }
+
+    .timeline-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .clinical-details {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      background-color: var(--color-bg);
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      margin: 0.85rem 0 1rem;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       8. DISEÑO RESPONSIVE (Móvil <=600px | Tablet 601-1024px | Escritorio >1024px)
+       ========================================================================== */
+    
+    /* MÓVIL: hasta 600px */
+    @media (max-width: 600px) {
+      .brand span {
+        display: none; /* Mantiene el logo compacto para evitar desbordamiento */
+      }
+
+      .nav-btn {
+        font-size: 0.82rem;
+        padding: 0 0.55rem;
+      }
+
+      /* Botones a ancho completo para facilitar toque táctil */
+      .btn {
+        width: 100%;
+      }
+    }
+
+    /* TABLET: 601px a 1024px */
+    @media (min-width: 601px) {
+      .view-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .pets-grid {
+        grid-template-columns: repeat(2, 1fr); /* 2 columnas en tablet */
+      }
+
+      .reminder-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .service-options {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .time-slots {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .clinical-details {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* ESCRITORIO: más de 1024px */
+    @media (min-width: 1025px) {
+      .pets-grid {
+        grid-template-columns: repeat(3, 1fr); /* 3 columnas en escritorio */
+      }
+
+      /* Dos paneles en vista de citas: formulario izquierda, resumen derecha */
+      .appointment-layout {
+        grid-template-columns: 1.6fr 1fr;
+      }
+
+      .summary-card {
+        position: sticky;
+        top: calc(var(--nav-height) + 1.5rem);
+      }
+    }
+  </style>
 </head>
 <body>
-<header>
-  <h1>Reserva de espacios</h1>
-  <nav aria-label="Principal">
-    <ul>
-      <li><a href="#inicio" data-vista="inicio">Inicio</a></li>
-      <li><a href="#buscar" data-vista="buscar">Buscar y reservar</a></li>
-      <li><a href="#confirmacion" data-vista="confirmacion">Mi reserva</a></li>
-    </ul>
-  </nav>
-</header>
 
-<main>
-  <!-- VISTA 1: Inicio -->
-  <section id="inicio" class="view">
-    <h2 tabindex="-1">Hola, Mariana</h2>
-    <div class="grid">
-      <article class="card">
-        <h3>Próxima reserva</h3>
-        <p>Lab L-204 · Lunes 07 dic · 10:00 a 12:00</p>
-        <button type="button" data-ir="confirmacion">Ver detalle</button>
-      </article>
-      <article class="card">
-        <h3>Acciones rápidas</h3>
-        <button type="button" data-ir="buscar">+ Nueva reserva</button>
-      </article>
+  <!-- ========================================================================
+       NAVEGACIÓN SUPERIOR FIJA (Idéntica en las 3 vistas)
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="navbar-container">
+      <a href="#vista-mascotas" class="brand" data-target="vista-mascotas" aria-label="VetCare+ Inicio">
+        <span aria-hidden="true">🐾</span>
+        <span>VetCare+</span>
+      </a>
+
+      <nav aria-label="Navegación principal">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <button type="button" class="nav-btn" data-target="vista-mascotas" aria-current="page">
+              Mis Mascotas
+            </button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-btn" data-target="vista-citas">
+              Agendar Cita
+            </button>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-btn" data-target="vista-historial">
+              Historial Médico
+            </button>
+          </li>
+        </ul>
+      </nav>
     </div>
-  </section>
+  </header>
 
-  <!-- VISTA 2: Búsqueda y reserva -->
-  <section id="buscar" class="view">
-    <h2 tabindex="-1">Buscar y reservar</h2>
-    <form id="form-buscar" class="card">
-      <div class="form-fila">
+  <main class="main-container">
+
+    <!-- ======================================================================
+         VISTA 1: MIS MASCOTAS (INICIO)
+         Orden: Encabezado + acción rápida -> Tarjetas resumen -> Recordatorios
+         ====================================================================== -->
+    <section id="vista-mascotas" class="view-section active" role="region" aria-labelledby="titulo-mascotas">
+      <div class="view-header">
         <div>
-          <label for="tipo">Tipo de espacio</label>
-          <select id="tipo">
-            <option value="">Todos</option>
-            <option>Aula</option><option>Laboratorio</option><option>Sala</option>
-          </select>
+          <h1 id="titulo-mascotas" class="view-title">Hola, Camila</h1>
+          <p class="view-subtitle">Gestiona el bienestar, vacunas y citas de tus compañeros.</p>
         </div>
-        <div>
-          <label for="cap">Capacidad mínima</label>
-          <input id="cap" type="number" min="1" value="1">
+        <button type="button" class="btn btn-primary" data-target="vista-citas">
+          <span aria-hidden="true">+</span> Agendar Nueva Cita
+        </button>
+      </div>
+
+      <h2 class="section-heading">Mascotas Registradas (3)</h2>
+      <div class="pets-grid">
+        <!-- Mascota 1 -->
+        <article class="card pet-card">
+          <div>
+            <div class="pet-card-header">
+              <div class="pet-avatar" aria-hidden="true">🐕</div>
+              <div>
+                <h3 class="pet-name">Max</h3>
+                <p class="pet-breed">Perro • Golden Retriever</p>
+              </div>
+            </div>
+            <div style="margin-top: 0.85rem;">
+              <span class="badge badge-success">
+                <span aria-hidden="true">✓</span> Vacunas al día
+              </span>
+            </div>
+          </div>
+
+          <div class="pet-metrics">
+            <div>
+              <span class="metric-label">Edad</span>
+              <span class="metric-value">4 años</span>
+            </div>
+            <div>
+              <span class="metric-label">Peso</span>
+              <span class="metric-value">29.5 kg</span>
+            </div>
+            <div>
+              <span class="metric-label">Sexo</span>
+              <span class="metric-value">Macho</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-outline" data-target="vista-historial" aria-label="Ver ficha médica detallada de Max">
+            Ver Ficha Médica
+          </button>
+        </article>
+
+        <!-- Mascota 2 -->
+        <article class="card pet-card">
+          <div>
+            <div class="pet-card-header">
+              <div class="pet-avatar" aria-hidden="true">🐈</div>
+              <div>
+                <h3 class="pet-name">Luna</h3>
+                <p class="pet-breed">Gato • Mestizo Europeo</p>
+              </div>
+            </div>
+            <div style="margin-top: 0.85rem;">
+              <span class="badge badge-warning">
+                <span aria-hidden="true">⚠</span> Refuerzo próximo
+              </span>
+            </div>
+          </div>
+
+          <div class="pet-metrics">
+            <div>
+              <span class="metric-label">Edad</span>
+              <span class="metric-value">2 años</span>
+            </div>
+            <div>
+              <span class="metric-label">Peso</span>
+              <span class="metric-value">4.2 kg</span>
+            </div>
+            <div>
+              <span class="metric-label">Sexo</span>
+              <span class="metric-value">Hembra</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-outline" data-target="vista-historial" aria-label="Ver ficha médica detallada de Luna">
+            Ver Ficha Médica
+          </button>
+        </article>
+
+        <!-- Mascota 3 -->
+        <article class="card pet-card">
+          <div>
+            <div class="pet-card-header">
+              <div class="pet-avatar" aria-hidden="true">🐕‍🦺</div>
+              <div>
+                <h3 class="pet-name">Toby</h3>
+                <p class="pet-breed">Perro • Beagle</p>
+              </div>
+            </div>
+            <div style="margin-top: 0.85rem;">
+              <span class="badge badge-danger">
+                <span aria-hidden="true">!</span> Desparasitación vencida
+              </span>
+            </div>
+          </div>
+
+          <div class="pet-metrics">
+            <div>
+              <span class="metric-label">Edad</span>
+              <span class="metric-value">6 años</span>
+            </div>
+            <div>
+              <span class="metric-label">Peso</span>
+              <span class="metric-value">13.8 kg</span>
+            </div>
+            <div>
+              <span class="metric-label">Sexo</span>
+              <span class="metric-value">Macho</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-outline" data-target="vista-historial" aria-label="Ver ficha médica detallada de Toby">
+            Ver Ficha Médica
+          </button>
+        </article>
+      </div>
+
+      <!-- Sección inferior de recordatorios próximos -->
+      <section aria-labelledby="titulo-recordatorios">
+        <h2 id="titulo-recordatorios" class="section-heading">Recordatorios Próximos</h2>
+        <div class="reminders-list">
+          <div class="reminder-item urgent">
+            <div class="reminder-info">
+              <h3>Desparasitación Interna — Toby</h3>
+              <p>Vencido hace 3 días • Se recomienda atención esta semana</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-target="vista-citas">
+              Agendar Ahora
+            </button>
+          </div>
+
+          <div class="reminder-item">
+            <div class="reminder-info">
+              <h3>Vacuna Triple Felina (Refuerzo Anual) — Luna</h3>
+              <p>Programado para el 18 de diciembre de 2026</p>
+            </div>
+            <button type="button" class="btn btn-outline" data-target="vista-citas">
+              Reservar Turno
+            </button>
+          </div>
+
+          <div class="reminder-item">
+            <div class="reminder-info">
+              <h3>Control Dental Semestral — Max</h3>
+              <p>Recomendado a partir de enero de 2027</p>
+            </div>
+            <button type="button" class="btn btn-outline" data-target="vista-citas">
+              Reservar Turno
+            </button>
+          </div>
         </div>
+      </section>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 2: AGENDAR CITA
+         Orden: Selector mascota -> Tipo servicio -> Fecha y hora -> Notas -> Confirmar
+         ====================================================================== -->
+    <section id="vista-citas" class="view-section" role="region" aria-labelledby="titulo-citas">
+      <div class="view-header">
         <div>
-          <label for="fecha">Fecha</label>
-          <input id="fecha" type="date" value="2026-12-07">
+          <h1 id="titulo-citas" class="view-title">Agendar Cita Veterinaria</h1>
+          <p class="view-subtitle">Selecciona la mascota, el motivo de atención y el horario preferido.</p>
         </div>
       </div>
-      <button type="submit">Buscar espacios</button>
-    </form>
 
-    <p id="resumen" aria-live="polite"></p>
-    <div id="resultados" class="grid"></div>
+      <div class="appointment-layout">
+        <!-- Panel Izquierdo: Formulario -->
+        <form id="form-cita" class="card" novalidate>
+          <!-- 1. Selector de mascota -->
+          <div class="form-group">
+            <label for="select-mascota" class="form-label">1. Selecciona la mascota</label>
+            <select id="select-mascota" name="mascota" class="form-control">
+              <option value="Max (Golden Retriever)">Max — Golden Retriever</option>
+              <option value="Luna (Gato Mestizo)">Luna — Gato Mestizo</option>
+              <option value="Toby (Beagle)">Toby — Beagle</option>
+            </select>
+          </div>
 
-    <form id="form-reserva" class="card" hidden>
-      <h3>Confirmar reserva</h3>
-      <p>Espacio seleccionado: <strong id="sel-nombre"></strong></p>
-      <label for="hora">Hora de inicio</label>
-      <select id="hora">
-        <option>08:00</option><option>10:00</option><option>12:00</option>
-        <option>14:00</option><option>16:00</option>
-      </select>
-      <label for="nombre">Nombre completo <span aria-hidden="true">*</span></label>
-      <input id="nombre" type="text" autocomplete="name" aria-describedby="err-nombre">
-      <p id="err-nombre" class="msg" role="alert" hidden></p>
-      <button type="submit">Reservar</button>
-    </form>
-  </section>
+          <!-- 2. Tipo de servicio -->
+          <fieldset class="form-group" style="border: none;">
+            <legend class="form-label">2. Tipo de servicio requerido</legend>
+            <div class="service-options">
+              <div class="service-option">
+                <input type="radio" id="serv-consulta" name="servicio" value="Consulta General" checked>
+                <label for="serv-consulta">
+                  <span>🩺 Consulta General</span>
+                  <span>S/ 60</span>
+                </label>
+              </div>
+              <div class="service-option">
+                <input type="radio" id="serv-vacuna" name="servicio" value="Vacunación">
+                <label for="serv-vacuna">
+                  <span>💉 Vacunación</span>
+                  <span>S/ 75</span>
+                </label>
+              </div>
+              <div class="service-option">
+                <input type="radio" id="serv-bano" name="servicio" value="Baño y Peluquería">
+                <label for="serv-bano">
+                  <span>🛁 Baño / Peluquería</span>
+                  <span>S/ 50</span>
+                </label>
+              </div>
+              <div class="service-option">
+                <input type="radio" id="serv-emergencia" name="servicio" value="Atención de Emergencia">
+                <label for="serv-emergencia">
+                  <span>🚨 Emergencia</span>
+                  <span>S/ 110</span>
+                </label>
+              </div>
+            </div>
+          </fieldset>
 
-  <!-- VISTA 3: Detalle y confirmación -->
-  <section id="confirmacion" class="view">
-    <h2 tabindex="-1">Detalle de reserva</h2>
-    <article class="card">
-      <p id="conf-estado" class="libre">Sin reserva seleccionada</p>
-      <dl>
-        <dt>Espacio</dt><dd id="c-espacio">—</dd>
-        <dt>Fecha y hora</dt><dd id="c-hora">—</dd>
-        <dt>Responsable</dt><dd id="c-nombre">—</dd>
-      </dl>
-      <button type="button" id="btn-cancelar">Cancelar reserva</button>
-    </article>
-  </section>
-</main>
+          <!-- 3. Fecha y franjas horarias -->
+          <div class="form-group">
+            <label for="input-fecha" class="form-label">3. Fecha de atención</label>
+            <input type="date" id="input-fecha" name="fecha" class="form-control" value="2026-12-10" min="2026-12-06">
+          </div>
 
-<script>
-  const salas = [
-    { nombre:"Aula 301",   tipo:"Aula",        cap:40, equipo:"Proyector",      libre:true  },
-    { nombre:"Lab L-204",  tipo:"Laboratorio", cap:24, equipo:"PCs",            libre:false },
-    { nombre:"Sala S-12",  tipo:"Sala",        cap:6,  equipo:"TV y pizarra",   libre:true  },
-    { nombre:"Lab L-210",  tipo:"Laboratorio", cap:30, equipo:"PCs y servidor", libre:true  }
-  ];
-  const $ = s => document.querySelector(s);
-  let seleccion = null;
+          <fieldset class="form-group" style="border: none;">
+            <legend class="form-label">Franja horaria disponible</legend>
+            <div class="time-slots">
+              <div class="slot-option">
+                <input type="radio" id="hora-09" name="hora" value="09:00 AM" checked>
+                <label for="hora-09">09:00 AM</label>
+              </div>
+              <div class="slot-option">
+                <input type="radio" id="hora-11" name="hora" value="11:30 AM">
+                <label for="hora-11">11:30 AM</label>
+              </div>
+              <div class="slot-option">
+                <input type="radio" id="hora-15" name="hora" value="03:00 PM">
+                <label for="hora-15">03:00 PM</label>
+              </div>
+              <div class="slot-option">
+                <input type="radio" id="hora-17" name="hora" value="05:30 PM">
+                <label for="hora-17">05:30 PM</label>
+              </div>
+            </div>
+          </fieldset>
 
-  function mostrarVista(id) {
-    document.querySelectorAll(".view").forEach(v => v.classList.toggle("activa", v.id === id));
-    document.querySelectorAll("nav a").forEach(a => {
-      a.dataset.vista === id ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current");
+          <!-- 4. Notas o síntomas -->
+          <div class="form-group">
+            <label for="input-notas" class="form-label">4. Notas adicionales o síntomas observados (opcional)</label>
+            <textarea id="input-notas" name="notas" class="form-control" placeholder="Ej. Presenta leve decaimiento desde ayer o requiere corte de uñas..."></textarea>
+          </div>
+
+          <!-- 5. Botón de confirmación -->
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            Confirmar Reserva de Cita
+          </button>
+
+          <div id="cita-feedback" class="feedback-banner" role="status" aria-live="polite">
+            ✓ ¡Cita confirmada con éxito! Hemos enviado el comprobante y recordatorio a tu correo.
+          </div>
+        </form>
+
+        <!-- Panel Derecho (en escritorio): Resumen de la reserva -->
+        <aside class="card summary-card" aria-labelledby="titulo-resumen">
+          <h2 id="titulo-resumen" class="section-heading">Resumen de la Reserva</h2>
+          <p style="font-size: 0.9rem; color: var(--color-muted);">Verifica los datos antes de confirmar tu turno en Clínica VetCare+ Sede Central.</p>
+          <ul class="summary-list">
+            <li>
+              <span>Paciente:</span>
+              <strong id="resumen-mascota">Max (Golden Retriever)</strong>
+            </li>
+            <li>
+              <span>Servicio:</span>
+              <strong id="resumen-servicio">Consulta General</strong>
+            </li>
+            <li>
+              <span>Fecha:</span>
+              <strong id="resumen-fecha">2026-12-10</strong>
+            </li>
+            <li>
+              <span>Horario:</span>
+              <strong id="resumen-hora">09:00 AM</strong>
+            </li>
+            <li>
+              <span>Modalidad:</span>
+              <strong>Presencial en Clínica</strong>
+            </li>
+          </ul>
+          <p style="font-size: 0.85rem; color: var(--color-primary); font-weight: 600;">
+            * Puedes reprogramar sin costo hasta 4 horas antes de la cita.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VISTA 3: HISTORIAL MÉDICO
+         Orden: Filtro por mascota -> Línea de tiempo cronológica -> Botón receta
+         ====================================================================== -->
+    <section id="vista-historial" class="view-section" role="region" aria-labelledby="titulo-historial">
+      <div class="view-header">
+        <div>
+          <h1 id="titulo-historial" class="view-title">Historial Médico Clínico</h1>
+          <p class="view-subtitle">Consulta diagnósticos previos, control de peso, vacunas y recetas emitidas.</p>
+        </div>
+      </div>
+
+      <!-- Filtro por mascota -->
+      <div class="filter-bar">
+        <label for="filtro-historial" class="form-label">Filtrar registros por mascota</label>
+        <select id="filtro-historial" class="form-control">
+          <option value="todas">Todas las mascotas (Max, Luna, Toby)</option>
+          <option value="Max">Max — Golden Retriever</option>
+          <option value="Luna">Luna — Gato Mestizo</option>
+          <option value="Toby">Toby — Beagle</option>
+        </select>
+      </div>
+
+      <!-- Línea de tiempo cronológica -->
+      <div class="timeline" id="lista-historial">
+        <!-- Registro 1 -->
+        <article class="card timeline-card" data-pet="Max">
+          <div class="timeline-meta">
+            <span class="timeline-date">14 de Noviembre, 2026</span>
+            <span class="badge badge-success">✓ Control Completado • Max</span>
+          </div>
+          <h2 class="timeline-title">Control Preventivo Anual y Vacuna Séxtuple</h2>
+          <p>Paciente en excelente estado general. Mucosas rosadas, auscultación cardiopulmonar normal.</p>
+          
+          <div class="clinical-details">
+            <div><strong>Peso registrado:</strong> 29.5 kg (+0.3 kg)</div>
+            <div><strong>Veterinario:</strong> Dra. Valeria Mendoza</div>
+            <div><strong>Vacuna aplicada:</strong> Óctuple Canina (Lote #8841)</div>
+            <div><strong>Receta / Indicaciones:</strong> Condroprotector 1 tab/día por 30 días</div>
+          </div>
+
+          <button type="button" class="btn btn-outline" onclick="alert('Descargando receta médica PDF de Max (14/11/2026)...')" aria-label="Descargar receta médica de Max del 14 de noviembre">
+            <span aria-hidden="true">📄</span> Descargar Receta y Certificado
+          </button>
+        </article>
+
+        <!-- Registro 2 -->
+        <article class="card timeline-card" data-pet="Luna">
+          <div class="timeline-meta">
+            <span class="timeline-date">02 de Octubre, 2026</span>
+            <span class="badge badge-success">✓ Consulta Médica • Luna</span>
+          </div>
+          <h2 class="timeline-title">Evaluación Dermatológica por Alergia Estacional</h2>
+          <p>Se observa leve prurito en zona auricular sin presencia de ácaros. Limpieza ótica realizada en consulta.</p>
+          
+          <div class="clinical-details">
+            <div><strong>Peso registrado:</strong> 4.2 kg (Estable)</div>
+            <div><strong>Veterinario:</strong> Dr. Andrés Paredes</div>
+            <div><strong>Diagnóstico:</strong> Otitis externa leve</div>
+            <div><strong>Receta / Indicaciones:</strong> Gotas óticas cada 12h por 7 días</div>
+          </div>
+
+          <button type="button" class="btn btn-outline" onclick="alert('Descargando receta médica PDF de Luna (02/10/2026)...')" aria-label="Descargar receta médica de Luna del 2 de octubre">
+            <span aria-hidden="true">📄</span> Visualizar / Descargar Receta
+          </button>
+        </article>
+
+        <!-- Registro 3 -->
+        <article class="card timeline-card" data-pet="Toby">
+          <div class="timeline-meta">
+            <span class="timeline-date">19 de Agosto, 2026</span>
+            <span class="badge badge-warning">⚠ Seguimiento Nutricional • Toby</span>
+          </div>
+          <h2 class="timeline-title">Control de Peso y Perfil Bioquímico</h2>
+          <p>Hemograma completo dentro de parámetros normales. Se ajusta ración diaria para prevenir sobrepeso.</p>
+          
+          <div class="clinical-details">
+            <div><strong>Peso registrado:</strong> 13.8 kg (-0.4 kg)</div>
+            <div><strong>Veterinario:</strong> Dra. Valeria Mendoza</div>
+            <div><strong>Exámenes:</strong> Perfil Hepático y Renal Normal</div>
+            <div><strong>Receta / Indicaciones:</strong> Dieta Light 180g repartidos en 2 tomas</div>
+          </div>
+
+          <button type="button" class="btn btn-outline" onclick="alert('Descargando resultados de laboratorio y receta de Toby...')" aria-label="Descargar comprobante médico de Toby del 19 de agosto">
+            <span aria-hidden="true">📄</span> Descargar Informe y Receta
+          </button>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       JAVASCRIPT MÍNIMO: Cambio entre vistas, estado activo y feedback de cita
+       ======================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const navButtons = document.querySelectorAll('.nav-btn');
+      const viewTriggers = document.querySelectorAll('[data-target]');
+      const sections = document.querySelectorAll('.view-section');
+
+      // Función para cambiar de vista y actualizar aria-current="page"
+      function switchView(targetId) {
+        sections.forEach(sec => {
+          sec.classList.toggle('active', sec.id === targetId);
+        });
+
+        navButtons.forEach(btn => {
+          if (btn.dataset.target === targetId) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Asignar eventos a navegación y botones internos que cambian de vista
+      viewTriggers.forEach(trigger => {
+        trigger.addEventListener('click', (e) => {
+          e.preventDefault();
+          const targetId = trigger.dataset.target;
+          if (targetId) switchView(targetId);
+        });
+      });
+
+      // Actualización dinámica simple del resumen de cita y feedback al enviar
+      const formCita = document.getElementById('form-cita');
+      const feedbackBanner = document.getElementById('cita-feedback');
+
+      formCita.addEventListener('change', () => {
+        document.getElementById('resumen-mascota').textContent = document.getElementById('select-mascota').value;
+        const servicio = formCita.querySelector('input[name="servicio"]:checked');
+        if (servicio) document.getElementById('resumen-servicio').textContent = servicio.value;
+        document.getElementById('resumen-fecha').textContent = document.getElementById('input-fecha').value;
+        const hora = formCita.querySelector('input[name="hora"]:checked');
+        if (hora) document.getElementById('resumen-hora').textContent = hora.value;
+      });
+
+      formCita.addEventListener('submit', (e) => {
+        e.preventDefault();
+        feedbackBanner.classList.add('visible');
+        feedbackBanner.focus();
+      });
+
+      // Filtro simple por mascota en Historial Médico
+      const filtroHistorial = document.getElementById('filtro-historial');
+      const tarjetasHistorial = document.querySelectorAll('.timeline-card');
+
+      filtroHistorial.addEventListener('change', (e) => {
+        const seleccion = e.target.value;
+        tarjetasHistorial.forEach(card => {
+          card.style.display = (seleccion === 'todas' || card.dataset.pet === seleccion) ? 'block' : 'none';
+        });
+      });
     });
-    $("#" + id + " h2").focus();
-  }
-  function irA(id) { location.hash = id; }
-  window.addEventListener("hashchange", () => mostrarVista(location.hash.slice(1) || "inicio"));
-  document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => irA(b.dataset.ir)));
-
-  function buscar(e) {
-    e.preventDefault();
-    const tipo = $("#tipo").value;
-    const cap = Number($("#cap").value) || 1;
-    const fecha = $("#fecha").value;
-    const res = salas.filter(s => (!tipo || s.tipo === tipo) && s.cap >= cap);
-
-    $("#resumen").textContent = res.length
-      ? `${res.length} espacios encontrados para el ${fecha}.`
-      : "No hay espacios con esos filtros. Prueba con menos capacidad u otro tipo.";
-
-    $("#resultados").innerHTML = res.map(s => `
-      <article class="card">
-        <h3>${s.nombre}</h3>
-        <p>${s.tipo} · Capacidad ${s.cap} · ${s.equipo}</p>
-        <p class="${s.libre ? 'libre' : 'ocupado'}">${s.libre ? '✔ Libre' : '✖ Ocupado'}</p>
-        ${s.libre ? `<button type="button" data-sel="${salas.indexOf(s)}">Reservar ${s.nombre}</button>` : ''}
-      </article>`).join("");
-
-    document.querySelectorAll("[data-sel]").forEach(b => b.addEventListener("click", () => {
-      seleccion = salas[b.dataset.sel];
-      $("#sel-nombre").textContent = seleccion.nombre;
-      $("#form-reserva").hidden = false;
-      $("#nombre").focus();
-    }));
-  }
-
-  function reservar(e) {
-    e.preventDefault();
-    const nombre = $("#nombre").value.trim();
-    const err = $("#err-nombre");
-    if (!nombre) {
-      err.textContent = "Escribe tu nombre completo para continuar.";
-      err.hidden = false;
-      $("#nombre").setAttribute("aria-invalid", "true");
-      $("#nombre").focus();
-      return;
-    }
-    err.hidden = true;
-    $("#nombre").removeAttribute("aria-invalid");
-    $("#c-espacio").textContent = seleccion.nombre;
-    $("#c-hora").textContent = `${$("#fecha").value} · ${$("#hora").value}`;
-    $("#c-nombre").textContent = nombre;
-    $("#conf-estado").textContent = "✔ Reserva confirmada";
-    irA("confirmacion");
-  }
-
-  $("#form-buscar").addEventListener("submit", buscar);
-  $("#form-reserva").addEventListener("submit", reservar);
-  $("#btn-cancelar").addEventListener("click", () => {
-    if (confirm("¿Seguro que quieres cancelar esta reserva?")) {
-      $("#conf-estado").textContent = "Reserva cancelada";
-      $("#conf-estado").className = "msg";
-    }
-  });
-
-  mostrarVista(location.hash.slice(1) || "inicio");
-</script>
+  </script>
 </body>
 </html>
